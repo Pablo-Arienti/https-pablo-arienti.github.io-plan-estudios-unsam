@@ -509,23 +509,35 @@ dialog.addEventListener('submit', handleRequestSubmit);
 main.addEventListener('submit', event => {
     if (event.target.id === 'ingreso-form') {
         event.preventDefault();
-        const values = new FormData(event.target);
+        const form = event.target;
+        const button = form.querySelector('button[type="submit"]');
+        if (button.disabled) return;
+
+        const values = new FormData(form);
+        const error = document.querySelector('#acceso-error');
         if (values.get('usuario') !== accessUser || values.get('clave') !== accessPassword) {
-            const error = document.querySelector('#acceso-error');
             error.textContent = 'El usuario o la contraseña son incorrectos.';
             error.hidden = false;
             document.querySelector('#clave').value = '';
             document.querySelector('#clave').focus();
             return;
         }
-        setSession(true);
-        if (Object.hasOwn(proposals, profile.settings?.propuesta)) {
-            selectedProposal = profile.settings.propuesta;
-            proposalPicker.value = selectedProposal;
-        }
-        history.replaceState(null, '', profile.settings?.perfil === 'Cursos' ? '#cursos' : '#inicio');
-        render();
-        main.focus();
+
+        error.hidden = true;
+        button.disabled = true;
+        button.textContent = 'Ingresando…';
+        setTimeout(() => {
+            if (!form.isConnected) return;
+
+            setSession(true);
+            if (Object.hasOwn(proposals, profile.settings?.propuesta)) {
+                selectedProposal = profile.settings.propuesta;
+                proposalPicker.value = selectedProposal;
+            }
+            history.replaceState(null, '', profile.settings?.perfil === 'Cursos' ? '#cursos' : '#inicio');
+            render();
+            main.focus();
+        }, 900);
         return;
     }
     handleSectionSubmit(event);
